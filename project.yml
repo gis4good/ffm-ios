@@ -1,0 +1,48 @@
+name: FFMFieldForce
+options:
+  bundleIdPrefix: com.ffm
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+
+targets:
+  FFMFieldForce:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: FFMFieldForce
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ffm.fieldforce
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: "NO"
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: FFM Field Force
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIRequiredDeviceCapabilities:
+          - gps
+        NSLocationWhenInUseUsageDescription: "Track field force visits while using the app."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Track field force visits in the background."
+        NSLocationAlwaysUsageDescription: "Track field force visits in the background."
+        UIBackgroundModes:
+          - location
+
+schemes:
+  FFMFieldForce:
+    build:
+      targets:
+        FFMFieldForce: all
+    run:
+      config: Debug
+    archive:
+      config: Release

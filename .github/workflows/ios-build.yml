@@ -1,0 +1,56 @@
+name: Build iOS unsigned IPA
+
+# Runs on GitHub's free macOS runners — no Mac needed on your side.
+# Produces an UNSIGNED .ipa you can sign + install with Sideloadly on Windows.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild \
+            -project FFMFieldForce.xcodeproj \
+            -scheme FFMFieldForce \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package into .ipa
+        run: |
+          set -e
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "FFMFieldForce.app" -type d | head -n 1)
+          echo "App: $APP_PATH"
+          rm -rf Payload FFMFieldForce.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r FFMFieldForce.ipa Payload
+          ls -la
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FFMFieldForce-ipa
+          path: FFMFieldForce.ipa
