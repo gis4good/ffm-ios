@@ -1,0 +1,49 @@
+workflows:
+  ios-unsigned:
+    name: Build unsigned IPA (no signing)
+    instance_type: mac_mini_m1        # free-tier macOS machine on Codemagic
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      vars:
+        XCODE_SCHEME: "FFMFieldForce"
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          set -e
+          brew install xcodegen
+
+      - name: Generate Xcode project
+        script: |
+          set -e
+          xcodegen generate
+          ls -la
+
+      - name: Build (unsigned)
+        script: |
+          set -e
+          xcodebuild \
+            -project FFMFieldForce.xcodeproj \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package into .ipa
+        script: |
+          set -e
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "FFMFieldForce.app" -type d | head -n 1)
+          echo "App: $APP_PATH"
+          rm -rf Payload FFMFieldForce.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r FFMFieldForce.ipa Payload
+          ls -la
+
+    artifacts:
+      - FFMFieldForce.ipa
